@@ -11,8 +11,8 @@ const sections = [
     description:
       "Every place, every breathtaking moment, every us. Revisit the curated chapters that defined our beautiful journey.",
     emoji: "💖",
-    bgGradient: "from-rose-950/50 via-neutral-950/80 to-neutral-950/95",
-    bgImage: "/media/mix/hero.jpg", // 💡 Add your preferred background image path here
+    bgGradient: "from-rose-950/50 via-neutral-950/80 to-neutral-950/90",
+    bgImage: "/media/mix/mem.png", 
     accent: "#fda4af",
     href: "/memories",
     volume: "VOLUME I",
@@ -128,7 +128,7 @@ export default function HomePage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            A Private Anniversary Release
+            A Private Birthday Release
           </motion.span>
 
           <motion.h2

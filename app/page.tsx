@@ -5,6 +5,41 @@ import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSound } from "@/hooks/useSound";
 
+// ─── AMBIENT KINETIC LIGHT CORES ─────────────────────────────
+function AmbientAtmosphere() {
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+      <div className="absolute inset-0 bg-[#060606]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(251,113,133,0.03)_0%,transparent_60%)]" />
+
+      {/* Slow, drifting luxury candle-glow orbs */}
+      <motion.div
+        animate={{
+          y: [0, -20, 0],
+          opacity: [0.15, 0.25, 0.15],
+          scale: [1, 1.05, 1],
+        }}
+        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute top-1/4 left-1/4 w-[500px] h-[500px] rounded-full bg-amber-900/10 blur-[120px]"
+      />
+      <motion.div
+        animate={{
+          y: [0, 20, 0],
+          opacity: [0.1, 0.2, 0.1],
+          scale: [1.05, 0.95, 1.05],
+        }}
+        transition={{
+          duration: 10,
+          repeat: Infinity,
+          ease: "easeInOut",
+          delay: 1,
+        }}
+        className="absolute bottom-1/4 right-1/4 w-[600px] h-[600px] rounded-full bg-rose-900/10 blur-[140px]"
+      />
+    </div>
+  );
+}
+
 export default function SplashPage() {
   const router = useRouter();
   const { playSound } = useSound();
@@ -13,15 +48,16 @@ export default function SplashPage() {
   useEffect(() => {
     if (!hasInteracted) return;
 
-    // 1. Play the iconic Netflix Tudum sound right as the text fully materializes
+    // Play the audio cue as the master elements begin their reveal sweep
     const audioTimer = setTimeout(() => {
+      // Pro-tip: A deep cinematic sub-bass swell or chime fits beautifully here!
       playSound("tudum");
-    }, 400);
+    }, 600);
 
-    // 2. Route to home after the cinematic sequence finishes
+    // Smooth handoff transition timing directly into the home atelier
     const routeTimer = setTimeout(() => {
       router.push("/home");
-    }, 3800);
+    }, 5500);
 
     return () => {
       clearTimeout(audioTimer);
@@ -30,116 +66,148 @@ export default function SplashPage() {
   }, [hasInteracted, router, playSound]);
 
   return (
-    <main className="min-h-screen bg-[#141414] flex flex-col items-center justify-center overflow-hidden relative selection:bg-red-600/30">
-      {/* BACKGROUND CINEMATIC GRADIENT GLOW */}
-      <div className="absolute inset-0 bg-radial-gradient from-red-900/10 via-transparent to-transparent opacity-70 pointer-events-none" />
+    <main className="min-h-screen bg-[#060606] flex flex-col items-center justify-center overflow-hidden relative selection:bg-rose-200/20 text-white">
+      <AmbientAtmosphere />
 
       <AnimatePresence mode="wait">
         {!hasInteracted ? (
-          /* PRE-INTRO INTERACTION GATEWAY (Ensures audio works flawlessly on iOS & Mobile) */
+          /* LUXURY ENTRY GATEWAY (Ensures clean mobile audio authorization) */
           <motion.button
             key="gate"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, scale: 1.05 }}
-            transition={{ duration: 0.5 }}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.98, filter: "blur(8px)" }}
+            transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
             onClick={() => setHasInteracted(true)}
-            className="flex flex-col items-center gap-4 group z-10 cursor-pointer"
+            className="flex flex-col items-center gap-6 z-10 cursor-pointer group"
           >
-            <motion.div
-              animate={{ scale: [1, 1.08, 1] }}
-              transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-              className="w-20 h-20 rounded-full border border-zinc-800 bg-zinc-900/50 flex items-center justify-center text-red-600 shadow-xl group-hover:border-red-600/50 transition-colors"
-            >
-              <span className="text-3xl font-black tracking-tighter">N</span>
-            </motion.div>
-            <p className="text-zinc-500 font-mono tracking-widest text-[11px] uppercase group-hover:text-zinc-300 transition-colors">
-              Click to stream special
-            </p>
+            <div className="relative flex items-center justify-center">
+              {/* Outer pulsing ring highlight */}
+              <motion.div
+                animate={{ scale: [1, 1.06, 1], opacity: [0.2, 0.4, 0.2] }}
+                transition={{
+                  repeat: Infinity,
+                  duration: 3,
+                  ease: "easeInOut",
+                }}
+                className="absolute inset-0 rounded-full border border-amber-200/30 blur-xs"
+              />
+              <div className="w-24 h-24 rounded-full border border-white/[0.06] bg-neutral-950/40 backdrop-blur-md flex items-center justify-center text-amber-200 shadow-2xl group-hover:border-amber-200/30 transition-all duration-500 transform group-hover:scale-[1.03]">
+                <span className="text-xl font-light tracking-widest font-serif pl-1">
+                  ✦
+                </span>
+
+              </div>
+            </div>
+
+            <div className="space-y-1 text-center">
+              <p className="text-neutral-400 font-light tracking-[0.4em] text-[10px] uppercase group-hover:text-neutral-200 transition-colors duration-500">
+                An Invitation on June 10th
+              </p>
+              <p className="text-neutral-600 font-light tracking-[0.2em] text-[9px] uppercase">
+                Click to step inside
+              </p>
+            </div>
           </motion.button>
         ) : (
-          /* THE MAIN KINETIC NETFLIX-STYLE SURPRISE REVEAL */
+          /* HIGH-END CINEMATIC EDITORIAL TITLES */
           <motion.div
             key="main-splash"
-            className="flex flex-col items-center justify-center w-full h-full relative"
+            className="flex flex-col items-center justify-center w-full h-full relative z-10 px-6"
           >
-            {/* Top linear progress timeline tracker */}
-            <motion.div
-              className="absolute top-0 left-0 h-1 bg-[#e50914] shadow-[0_0_15px_#e50914]"
-              initial={{ width: "0%" }}
-              animate={{ width: "100%" }}
-              transition={{ duration: 3.5, ease: "linear" }}
-            />
+            {/* Micro-Thin Premium Light-Beam Progress Track */}
+            <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-white/[0.02]">
+              <motion.div
+                className="h-full bg-gradient-to-r from-transparent via-amber-200/60 to-transparent shadow-[0_0_12px_rgba(253,224,71,0.5)]"
+                initial={{ width: "0%", left: "50%", x: "-50%" }}
+                animate={{ width: "100%" }}
+                transition={{ duration: 4.2, ease: "easeInOut" }}
+              />
+            </div>
 
-            {/* "Happy" with a cinematic letter-spacing drop */}
-            <motion.h1
-              className="text-[#e50914] font-black text-center leading-none tracking-tight select-none drop-shadow-[0_4px_12px_rgba(0,0,0,0.5)]"
-              style={{
-                fontSize: "clamp(54px, 14vw, 140px)",
-                fontFamily: "var(--font-playfair)",
-              }}
-              initial={{ opacity: 0, y: 40, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.8, ease: [0.215, 0.61, 0.355, 1] }}
-            >
-              Happy
-            </motion.h1>
+            <div className="space-y-2 text-center">
+              {/* Header Label Ribbon */}
+              <motion.p
+                initial={{ opacity: 0, letterSpacing: "0.2em", y: 10 }}
+                animate={{ opacity: 1, letterSpacing: "0.4em", y: 0 }}
+                transition={{ duration: 1.2, ease: "easeOut" }}
+                className="text-rose-300 text-[9px] font-semibold tracking-[0.4em] uppercase mb-4 block pl-[0.4em]"
+              >
+                A Private Collection
+              </motion.p>
 
-            {/* "Birthday" timed smoothly right after */}
-            <motion.h1
-              className="text-white font-black text-center leading-none tracking-tight select-none drop-shadow-[0_4px_12px_rgba(0,0,0,0.5)]"
-              style={{
-                fontSize: "clamp(54px, 14vw, 140px)",
-                fontFamily: "var(--font-playfair)",
-              }}
-              initial={{ opacity: 0, y: 40, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{
-                duration: 0.8,
-                ease: [0.215, 0.61, 0.355, 1],
-                delay: 0.25,
-              }}
-            >
-              Birthday
-            </motion.h1>
+              {/* Main Presentation Typography Stack */}
+              <div className="overflow-hidden py-2">
+                <motion.h1
+                  style={{ fontFamily: "var(--font-playfair), serif" }}
+                  className="text-white font-extralight text-center leading-tight tracking-[0.05em]"
+                  initial={{ opacity: 0, y: 60 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: 1.4,
+                    ease: [0.16, 1, 0.3, 1],
+                    delay: 0.2,
+                  }}
+                >
+                  My little effort
+                </motion.h1>
+              </div>
 
-            {/* Central laser expander divider line */}
-            <motion.div
-              className="w-28 h-[3px] bg-[#e50914] my-8 shadow-[0_0_8px_#e50914]"
-              initial={{ scaleX: 0 }}
-              animate={{ scaleX: 1 }}
-              transition={{ duration: 0.7, delay: 0.8, ease: "easeInOut" }}
-            />
+              <div className="overflow-hidden py-1">
+                <motion.h1
+                  style={{ fontFamily: "var(--font-playfair), serif" }}
+                  className="bg-gradient-to-r from-rose-300 via-amber-200 to-purple-300 bg-clip-text text-transparent italic font-light text-center leading-none tracking-normal"
+                  initial={{ opacity: 0, y: 50 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: 1.4,
+                    ease: [0.16, 1, 0.3, 1],
+                    delay: 0.5,
+                  }}
+                >
+                  to make your day thoda special...
+                </motion.h1>
+              </div>
+            </div>
 
-            {/* Subtitle fading smoothly in */}
+            {/* Ultra-Delicate Gold Geometric Divider */}
+            <div className="relative my-10 flex items-center justify-center w-32">
+              <motion.div
+                className="h-[0.5px] bg-gradient-to-r from-transparent via-white/20 to-transparent w-full"
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 1.5, delay: 1, ease: "easeInOut" }}
+              />
+              <motion.div
+                initial={{ opacity: 0, scale: 0 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 1.4, duration: 0.6 }}
+                className="absolute w-1 h-1 rotate-45 bg-amber-200/70 shadow-[0_0_8px_rgba(253,224,71,0.8)]"
+              />
+            </div>
+
+            {/* Editorial Footer Subtext Credit line */}
             <motion.p
-              className="text-zinc-400 text-sm md:text-base tracking-[0.4em] uppercase select-none font-medium text-center pl-[0.4em]"
-              style={{ fontFamily: "var(--font-inter)" }}
-              initial={{ opacity: 0, letterSpacing: "0.2em" }}
-              animate={{ opacity: 1, letterSpacing: "0.4em" }}
-              transition={{ duration: 1, delay: 1.1 }}
+              className="text-neutral-500 text-[10px] tracking-[0.5em] uppercase select-none font-light text-center pl-[0.5em]"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 0.6 }}
+              transition={{ duration: 1.5, delay: 1.6 }}
             >
-              My Love
-            </motion.p>
-
-            {/* Pulsing Core Heart Indicator */}
-            <motion.p
-              className="text-4xl mt-6 select-none cursor-default"
-              initial={{ opacity: 0, scale: 0 }}
-              animate={{ opacity: 1, scale: 1 }} // Changed from [0, 1.2, 1] to just 1
-              transition={{
-                duration: 0.6,
-                delay: 1.5,
-                type: "spring",
-                stiffness: 200, // Controls how tight/snappy the spring is
-                damping: 10, // Lower damping = more bouncing / overshoot!
-              }}
-            >
-              ❤️
+              EST. 2026 • VOLUME I
             </motion.p>
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Font Adaptations Overrides */}
+      <style jsx global>{`
+        h1 {
+          font-size: clamp(40px, 10vw, 90px) !important;
+        }
+        body {
+          background-color: #060606;
+        }
+      `}</style>
     </main>
   );
 }
