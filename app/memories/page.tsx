@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -11,8 +11,14 @@ import {
   billboardSlideshow,
 } from "@/data/memories";
 
-// ─── Cozy Photo Modal ──────────────────────────────────────────
-function PhotoPopup({ photo, onClose }: { photo: Photo; onClose: () => void }) {
+// ─── Cozy Combined Media Popup ──────────────────────────────────
+function MediaPopup({
+  item,
+  onClose,
+}: {
+  item: { src: string; story: string; isVideo?: boolean; title?: string };
+  onClose: () => void;
+}) {
   return (
     <AnimatePresence>
       <motion.div
@@ -37,14 +43,25 @@ function PhotoPopup({ photo, onClose }: { photo: Photo; onClose: () => void }) {
             ✕
           </button>
 
+          {/* Media Window Container */}
           <div className="md:w-3/5 bg-black flex items-center justify-center relative aspect-square md:aspect-auto md:min-h-[520px]">
-            <img
-              src={photo.src}
-              alt="Captured Moment"
-              className="w-full h-full object-contain max-h-[75vh]"
-            />
+            {item.isVideo ? (
+              <video
+                src={item.src}
+                controls
+                autoPlay
+                className="w-full h-full object-contain max-h-[75vh]"
+              />
+            ) : (
+              <img
+                src={item.src}
+                alt="Captured Moment"
+                className="w-full h-full object-contain max-h-[75vh]"
+              />
+            )}
           </div>
 
+          {/* Story Window Panel */}
           <div className="md:w-2/4 p-8 md:p-12 flex flex-col justify-between bg-gradient-to-b from-[#181818] to-[#0f0f0f] relative">
             <div className="absolute top-0 right-0 p-8 text-6xl text-white/5 font-serif select-none pointer-events-none">
               “
@@ -52,20 +69,23 @@ function PhotoPopup({ photo, onClose }: { photo: Photo; onClose: () => void }) {
             <div className="my-auto space-y-5">
               <span className="text-[#e50914] text-xs font-bold tracking-widest uppercase flex items-center gap-2 bg-[#e50914]/10 w-max px-3 py-1 rounded-full border border-[#e50914]/20">
                 <span className="w-2 h-2 rounded-full bg-[#e50914] animate-pulse" />
-                Locked Memory
+                {item.isVideo ? "Unlocked Video Clip" : "Unlocked Snapshot"}
               </span>
+              <h4 className="text-white font-bold text-xl font-serif tracking-wide">
+                {item.title || "A Sweet Moment"}
+              </h4>
               <p
-                className="text-gray-200 text-xl md:text-2xl leading-relaxed font-light tracking-wide"
+                className="text-gray-200 text-lg leading-relaxed font-light tracking-wide"
                 style={{
                   fontFamily: "var(--font-playfair), serif",
                   fontStyle: "italic",
                 }}
               >
-                "{photo.story}"
+                "{item.story}"
               </p>
             </div>
             <div className="pt-6 border-t border-white/5 flex items-center justify-between text-xs text-gray-500 font-light">
-              <span>Tap outside to return to the scrapbook</span>
+              <span>Tap outside to re-lock the vault capsule</span>
             </div>
           </div>
         </motion.div>
@@ -74,7 +94,7 @@ function PhotoPopup({ photo, onClose }: { photo: Photo; onClose: () => void }) {
   );
 }
 
-// ─── Dedicated Place Collection Screen ────────────────
+// ─── Unifying Vault Grid View Screen ───────────────────
 function PlaceCollectionScreen({
   place,
   onBack,
@@ -82,7 +102,59 @@ function PlaceCollectionScreen({
   place: Place;
   onBack: () => void;
 }) {
-  const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
+  // Flatten everything into 15 easy media tokens (Photos + Videos)
+  const vaultItems = [
+    ...place.memories.flatMap((m) =>
+      m.photos.map((p) => ({
+        ...p,
+        isVideo: false,
+        title: m.title,
+        id: `${m.id}-${p.src}`,
+      })),
+    ),
+    ...place.memories
+      .filter((m) => m.videoSrc)
+      .map((m) => ({
+        src: m.videoSrc!,
+        story: `A snippet video clip from our time shared at ${place.label}: ${m.title}`,
+        isVideo: true,
+        title: m.title,
+        id: `${m.id}-video`,
+      })),
+  ];
+
+  const [unlockedIds, setUnlockedIds] = useState<string[]>([]);
+  const [activePopupItem, setActivePopupItem] = useState<any | null>(null);
+  const cardRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
+
+  const handleOpenItem = (item: any) => {
+    if (!unlockedIds.includes(item.id)) {
+      setUnlockedIds((prev) => [...prev, item.id]);
+    }
+    setActivePopupItem(item);
+  };
+
+  const pickRandomMemory = () => {
+    if (vaultItems.length === 0) return;
+    const randomIndex = Math.floor(Math.random() * vaultItems.length);
+    const chosenItem = vaultItems[randomIndex];
+
+    // Add to unlocked list
+    if (!unlockedIds.includes(chosenItem.id)) {
+      setUnlockedIds((prev) => [...prev, chosenItem.id]);
+    }
+
+    // Smooth scroll down to the targeted capsule card item
+    cardRefs.current[chosenItem.id]?.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
+
+    // Delay popup slightly to enjoy the scroll transition
+    setTimeout(() => {
+      setActivePopupItem(chosenItem);
+    }, 600);
+  };
 
   return (
     <motion.div
@@ -90,8 +162,23 @@ function PlaceCollectionScreen({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -15 }}
       transition={{ duration: 0.45, ease: "easeOut" }}
-      className="min-h-screen bg-[#090909] text-white pt-24 pb-24"
+      className="min-h-screen bg-[#090909] text-white pt-24 pb-32 relative"
     >
+      {/* Fixed Lucky Random Floating Action Button */}
+      <div className="fixed bottom-8 right-8 z-40">
+        <motion.button
+          onClick={pickRandomMemory}
+          className="bg-gradient-to-r from-rose-600 via-pink-600 to-amber-500 text-white font-bold text-xs md:text-sm tracking-widest uppercase px-6 py-4 rounded-full shadow-[0_10px_30px_rgba(229,9,20,0.4)] border border-white/20 flex items-center gap-2 group hover:scale-105 transition-all"
+          whileHover={{ y: -4 }}
+          whileTap={{ scale: 0.95 }}
+        >
+          <span className="animate-spin duration-1000 inline-block group-hover:rotate-180 transition-transform">
+            ✨
+          </span>
+          Pick Random Memory
+        </motion.button>
+      </div>
+
       {/* Top Section Header banner */}
       <div className="relative h-64 md:h-80 w-full flex flex-col justify-end overflow-hidden px-6 md:px-16 pb-8 border-b border-white/5">
         <div className="absolute inset-0 z-0">
@@ -127,116 +214,96 @@ function PlaceCollectionScreen({
               className="text-white font-bold text-4xl md:text-5xl tracking-tight"
               style={{ fontFamily: "var(--font-playfair), serif" }}
             >
-              {place.label}
+              {place.label} Vault
             </h2>
             <p className="text-xs md:text-sm text-gray-400 mt-2 font-light tracking-wide">
-              ✨ {place.memories.length} sweet chapters written together
+              🔒 {vaultItems.length} secret capsules waiting to be unlocked
+              together.
             </p>
           </div>
         </div>
       </div>
 
+      {/* Vault Unify Frame Matrix */}
       <div className="px-6 md:px-16 mt-12 max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-          {place.memories.map((memory) => (
-            <motion.div
-              key={memory.id}
-              className="bg-[#121212] rounded-3xl overflow-hidden border border-white/5 shadow-2xl flex flex-col transition-all duration-500 hover:border-white/20 hover:shadow-[0_10px_30px_rgba(0,0,0,0.5)] group/card"
-              initial={{ opacity: 0, y: 25 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-            >
-              {/* Card Main Block Banner */}
-              <div className="aspect-video bg-black overflow-hidden relative">
-                {memory.photos[0] && (
-                  <img
-                    src={memory.photos[0].src}
-                    alt={memory.title}
-                    className="w-full h-full object-cover opacity-60 group-hover/card:opacity-80 transition-all duration-700 group-hover/card:scale-105 transform"
-                  />
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#121212] via-transparent to-transparent opacity-90" />
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          {vaultItems.map((item, idx) => {
+            const isUnlocked = unlockedIds.includes(item.id);
 
-                {memory.videoSrc && (
-                  <span className="absolute top-4 right-4 bg-rose-600/90 backdrop-blur-md px-3 py-1 rounded-full text-[10px] text-white font-bold tracking-wider uppercase shadow-md border border-white/10">
-                    ▶ Play Video
-                  </span>
-                )}
-
-                <div className="absolute bottom-4 left-6 right-6">
-                  <h3
-                    className="text-white font-bold text-xl md:text-2xl tracking-wide drop-shadow-md"
-                    style={{ fontFamily: "var(--font-playfair), serif" }}
-                  >
-                    {memory.title}
-                  </h3>
-                </div>
-              </div>
-
-              {/* Descriptions & inline Gallery segment */}
-              <div className="p-6 md:p-8 flex-1 flex flex-col justify-between space-y-6">
-                <p className="text-gray-400 text-sm md:text-base font-light leading-relaxed tracking-wide">
-                  {memory.description}
-                </p>
-
-                {/* Video Block container */}
-                {memory.videoSrc && (
-                  <div className="rounded-2xl overflow-hidden bg-black border border-white/5 relative shadow-inner">
+            return (
+              <motion.div
+                key={item.id}
+                ref={(el) => {
+                  cardRefs.current[item.id] = el;
+                }}
+                onClick={() => handleOpenItem(item)}
+                className="aspect-[3/4] bg-[#121212] rounded-2xl overflow-hidden border border-white/5 shadow-xl relative cursor-pointer group/vault transition-all duration-500 hover:border-white/20"
+                whileHover={{ y: -6, scale: 1.02 }}
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: idx * 0.04 }}
+              >
+                {/* Background Media Representation */}
+                <div className="absolute inset-0 w-full h-full transition-all duration-700">
+                  {item.isVideo ? (
                     <video
-                      src={memory.videoSrc}
-                      controls
-                      className="w-full max-h-[250px] object-cover"
-                      poster={memory.photos[0]?.src}
+                      src={item.src}
+                      className={`w-full h-full object-cover pointer-events-none transition-all duration-700 ${isUnlocked ? "opacity-50 blur-0" : "opacity-20 blur-md grayscale"}`}
                     />
-                  </div>
-                )}
-
-                {/* Polaroid Frame Albums */}
-                <div className="space-y-4 pt-2">
-                  <span className="text-[10px] uppercase tracking-widest text-rose-400/80 font-bold block">
-                    Polaroid Album — Tap to open story
-                  </span>
-                  <div className="flex gap-4 overflow-x-auto pb-3 pt-1 scrollbar-hide snap-x">
-                    {memory.photos.map((photo, pIdx) => (
-                      <motion.div
-                        key={pIdx}
-                        className="w-24 h-28 flex-shrink-0 bg-white p-1.5 pb-5 rounded shadow-xl cursor-pointer snap-center relative border border-gray-200"
-                        whileHover={{
-                          scale: 1.08,
-                          y: -4,
-                          rotate: pIdx % 2 === 0 ? 3 : -3,
-                        }}
-                        transition={{
-                          type: "spring",
-                          stiffness: 300,
-                          damping: 15,
-                        }}
-                        onClick={() => setSelectedPhoto(photo)}
-                      >
-                        <div className="w-full h-20 bg-[#222] overflow-hidden rounded-sm">
-                          <img
-                            src={photo.src}
-                            alt="Polaroid slice"
-                            className="w-full h-full object-cover filter contrast-[1.05]"
-                          />
-                        </div>
-                        <div className="absolute bottom-1.5 left-0 right-0 text-[7px] text-center text-gray-500 font-serif italic tracking-tighter px-1 truncate">
-                          ♥ {photo.story}
-                        </div>
-                      </motion.div>
-                    ))}
-                  </div>
+                  ) : (
+                    <img
+                      src={item.src}
+                      alt=""
+                      className={`w-full h-full object-cover pointer-events-none transition-all duration-700 ${isUnlocked ? "opacity-50 blur-0" : "opacity-20 blur-md grayscale"}`}
+                    />
+                  )}
                 </div>
-              </div>
-            </motion.div>
-          ))}
+
+                {/* Dark Vignette Overlay block */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent opacity-80" />
+
+                {/* Blur Locked Cover Layer UI */}
+                <AnimatePresence>
+                  {!isUnlocked && (
+                    <motion.div
+                      className="absolute inset-0 bg-black/40 backdrop-blur-md flex flex-col items-center justify-center space-y-2 text-white/40 group-hover/vault:text-white/80 transition-colors"
+                      exit={{ opacity: 0, scale: 0.9 }}
+                    >
+                      <span className="text-2xl transform group-hover/vault:scale-110 transition-transform">
+                        🔒
+                      </span>
+                      <span className="text-[10px] tracking-widest font-bold uppercase">
+                        Capsule {idx + 1}
+                      </span>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                {/* Media Play Accent details */}
+                <div className="absolute bottom-4 left-4 right-4 z-10 flex items-center justify-between pointer-events-none">
+                  <div className="truncate">
+                    <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest">
+                      {item.isVideo ? "📹 Video Clip" : "📷 Snapshot"}
+                    </p>
+                    <p className="text-white text-xs font-medium truncate font-serif italic mt-0.5">
+                      {isUnlocked ? item.title : "???"}
+                    </p>
+                  </div>
+                  {isUnlocked && (
+                    <span className="text-rose-500 text-xs">♥</span>
+                  )}
+                </div>
+              </motion.div>
+            );
+          })}
         </div>
       </div>
 
-      {selectedPhoto && (
-        <PhotoPopup
-          photo={selectedPhoto}
-          onClose={() => setSelectedPhoto(null)}
+      {/* Floating Media Open Target */}
+      {activePopupItem && (
+        <MediaPopup
+          item={activePopupItem}
+          onClose={() => setActivePopupItem(null)}
         />
       )}
     </motion.div>
@@ -247,12 +314,44 @@ function PlaceCollectionScreen({
 export default function MemoriesPage() {
   const router = useRouter();
   const [activePlaceId, setActivePlaceId] = useState<string | null>(null);
-
-  // Dynamic Transition State Controls for Background Slideshow
   const [slideIndex, setSlideIndex] = useState(0);
 
+  // ─── AUDIO ENGINE ADAPTER ───
+  const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+
   useEffect(() => {
-    // Gracefully cycle images every 4.5 seconds
+    const track = new Audio("/audio/sweet-memories.mp3");
+    track.loop = true;
+    track.volume = 0.4;
+
+    track
+      .play()
+      .then(() => setIsPlaying(true))
+      .catch((err) =>
+        console.log("Autoplay waiting for click interaction:", err),
+      );
+
+    setAudio(track);
+
+    return () => {
+      track.pause();
+      track.currentTime = 0;
+    };
+  }, []);
+
+  const toggleMute = () => {
+    if (!audio) return;
+    if (isPlaying) {
+      audio.pause();
+      setIsPlaying(false);
+    } else {
+      audio.play();
+      setIsPlaying(true);
+    }
+  };
+
+  useEffect(() => {
     const interval = setInterval(() => {
       setSlideIndex((prevIndex) => (prevIndex + 1) % billboardSlideshow.length);
     }, 4500);
@@ -288,6 +387,14 @@ export default function MemoriesPage() {
               </span>{" "}
               Home Hub
             </button>
+
+            <button
+              onClick={toggleMute}
+              className="text-white/60 hover:text-white text-xs tracking-widest uppercase font-semibold transition-all flex items-center gap-2"
+            >
+              <span>{isPlaying ? "🎵 Music: ON" : "🔇 Music: OFF"}</span>
+            </button>
+
             <h1
               className="text-rose-500 text-2xl md:text-3xl font-black tracking-widest cursor-default select-none transition-all hover:text-rose-400"
               style={{ fontFamily: "var(--font-playfair), serif" }}
@@ -303,9 +410,9 @@ export default function MemoriesPage() {
                 <motion.img
                   key={slideIndex}
                   src={billboardSlideshow[slideIndex]}
-                  initial={{ opacity: 0, scale: 1.02 }}
-                  animate={{ opacity: 0.38, scale: 1.05 }}
-                  exit={{ opacity: 0, scale: 1.08 }}
+                  initial={{ opacity: 0, scale: 1.01 }}
+                  animate={{ opacity: 0.38, scale: 1.02 }}
+                  exit={{ opacity: 0, scale: 1.03 }}
                   transition={{ duration: 1.6, ease: "easeInOut" }}
                   alt="Scrapbook Slideshow Loop Frame"
                   className="w-full h-full object-cover filter blur-[2px]"
@@ -331,7 +438,7 @@ export default function MemoriesPage() {
             </div>
           </div>
 
-          {/* UPGRADED PHOTO-CARD DESTINATIONS REGION */}
+          {/* PHOTO-CARD DESTINATIONS REGION */}
           <div className="max-w-7xl mx-auto px-6 mt-8 space-y-8 flex flex-col items-center justify-center">
             <div className="text-center space-y-2">
               <h3 className="text-rose-400/80 font-bold text-xs tracking-widest uppercase">
@@ -343,7 +450,6 @@ export default function MemoriesPage() {
               </p>
             </div>
 
-            {/* Premium Immersive Photographic Destination Grid Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 w-full pt-4 px-2">
               {places.map((place) => (
                 <motion.div
@@ -357,14 +463,12 @@ export default function MemoriesPage() {
                   whileTap={{ scale: 0.98 }}
                   onClick={() => setActivePlaceId(place.id)}
                 >
-                  {/* Photo Placed Behind Card Component */}
                   <div className="absolute inset-0 z-0 bg-neutral-900">
                     <img
                       src={place.heroPhoto}
                       alt={place.label}
                       className="w-full h-full object-cover opacity-40 grayscale-[25%] group-hover:opacity-65 group-hover:scale-110 group-hover:grayscale-0 transition-all duration-700 ease-out"
                     />
-                    {/* Multi-tier atmospheric gradient map overlay */}
                     <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent opacity-90 transition-opacity group-hover:opacity-85" />
                     <div
                       className="absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity duration-500 pointer-events-none"
@@ -374,7 +478,6 @@ export default function MemoriesPage() {
                     />
                   </div>
 
-                  {/* Card Content Layer */}
                   <div className="relative z-10 w-full text-center pb-8 pt-4 px-4 flex flex-col items-center justify-center space-y-1">
                     <span className="text-4xl md:text-5xl mb-2 filter drop-shadow-[0_4px_8px_rgba(0,0,0,0.6)] group-hover:scale-110 group-hover:rotate-6 transform transition-transform duration-500">
                       {place.emoji}
@@ -389,8 +492,6 @@ export default function MemoriesPage() {
                       {place.memories.length} memory chapters
                     </span>
                   </div>
-
-                  {/* Netflix-style custom accent bar line glow */}
                   <div
                     className="absolute bottom-0 left-0 right-0 h-1.5 transition-all duration-500 transform scale-x-70 group-hover:scale-x-100"
                     style={{ backgroundColor: `${place.color}` }}

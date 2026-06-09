@@ -1,74 +1,248 @@
-export type Photo = {
+export interface Photo {
   src: string;
   story: string;
-};
+}
 
-export type Memory = {
+export interface Memory {
   id: string;
   title: string;
-  description: string;
-  videoSrc?: string;
   photos: Photo[];
-};
+  videoSrc?: string; 
+}
 
-export type Place = {
+export interface Place {
   id: string;
   label: string;
   emoji: string;
-  color: string;
   heroPhoto: string;
+  color: string;
   memories: Memory[];
-};
+}
 
+// ─── BILLBOARD SLIDESHOW BACKGROUND ───────────────────────────
+export const billboardSlideshow: string[] = [
+  "/images/slideshow1.jpg",
+  "/images/slideshow2.jpg",
+  "/images/slideshow3.jpg",
+];
+
+// ─── PLACES / VAULTS DYNAMIC DATA ──────────────────────────────
 export const places: Place[] = [
   {
     id: "kasauli",
     label: "Kasauli",
-    emoji: "🏔️",
-    color: "#e11d48", // Rose-600 romantic accent
-    heroPhoto: "/media/kasauli/hero.jpg",
+    emoji: "🌲",
+    heroPhoto: "/images/kasauli-hero.jpg",
+    color: "#059669",
     memories: [
       {
-        id: "kasauli-1",
-        title: "The Morning Walk",
-        description:
-          "That walk we took early morning, just the two of us and the mist.",
-        videoSrc: "/media/kasauli/morning-walk.mp4",
+        id: "kasauli-p1",
+        title: "Placeholder Photo 1",
         photos: [
-          {
-            src: "/media/kasauli/morning-1.jpg",
-            story:
-              "You were half asleep but still insisted on coming. That sleepy smile of yours in the cold air — I will never forget it.",
-          },
-          {
-            src: "/media/kasauli/morning-2.jpg",
-            story:
-              "The mist was so thick we could barely see ahead. But with you beside me, I never needed to see far.",
-          },
-          {
-            src: "/media/kasauli/morning-3.jpg",
-            story:
-              "You stopped here and just breathed it all in. I stopped and just looked at you.",
-          },
+          { src: "/images/kasauli/p1.jpg", story: "Story detail goes here." },
         ],
       },
       {
-        id: "kasauli-2",
-        title: "The Café Stop",
-        description: "Warm cups, cold hands, and the best conversations.",
-        videoSrc: "/media/kasauli/cafe.mp4",
+        id: "kasauli-p2",
+        title: "Placeholder Photo 2",
         photos: [
-          {
-            src: "/media/kasauli/cafe-1.jpg",
-            story:
-              "You wrapped both hands around the mug and closed your eyes. Pure happiness on your face.",
-          },
-          {
-            src: "/media/kasauli/cafe-2.jpg",
-            story:
-              "We talked for two hours and it felt like five minutes. It always does with you.",
-          },
+          { src: "/images/kasauli/p2.jpg", story: "Story detail goes here." },
         ],
+      },
+      {
+        id: "kasauli-p3",
+        title: "Placeholder Photo 3",
+        photos: [
+          { src: "/images/kasauli/p3.jpg", story: "Story detail goes here." },
+        ],
+      },
+      {
+        id: "kasauli-p4",
+        title: "Placeholder Photo 4",
+        photos: [
+          { src: "/images/kasauli/p4.jpg", story: "Story detail goes here." },
+        ],
+      },
+      {
+        id: "kasauli-p5",
+        title: "Placeholder Photo 5",
+        photos: [
+          { src: "/images/kasauli/p5.jpg", story: "Story detail goes here." },
+        ],
+      },
+      {
+        id: "kasauli-p6",
+        title: "Placeholder Photo 6",
+        photos: [
+          { src: "/images/kasauli/p6.jpg", story: "Story detail goes here." },
+        ],
+      },
+      {
+        id: "kasauli-p7",
+        title: "Placeholder Photo 7",
+        photos: [
+          { src: "/images/kasauli/p7.jpg", story: "Story detail goes here." },
+        ],
+      },
+      {
+        id: "kasauli-p8",
+        title: "Placeholder Photo 8",
+        photos: [
+          { src: "/images/kasauli/p8.jpg", story: "Story detail goes here." },
+        ],
+      },
+      {
+        id: "kasauli-p9",
+        title: "Placeholder Photo 9",
+        photos: [
+          { src: "/images/kasauli/p9.jpg", story: "Story detail goes here." },
+        ],
+      },
+      {
+        id: "kasauli-p10",
+        title: "Placeholder Photo 10",
+        photos: [
+          { src: "/images/kasauli/p10.jpg", story: "Story detail goes here." },
+        ],
+      },
+      {
+        id: "kasauli-v1",
+        title: "Placeholder Video 1",
+        photos: [],
+        videoSrc: "/videos/kasauli/v1.mp4",
+      },
+      {
+        id: "kasauli-v2",
+        title: "Placeholder Video 2",
+        photos: [],
+        videoSrc: "/videos/kasauli/v2.mp4",
+      },
+      {
+        id: "kasauli-v3",
+        title: "Placeholder Video 3",
+        photos: [],
+        videoSrc: "/videos/kasauli/v3.mp4",
+      },
+      {
+        id: "kasauli-v4",
+        title: "Placeholder Video 4",
+        photos: [],
+        videoSrc: "/videos/kasauli/v4.mp4",
+      },
+      {
+        id: "kasauli-v5",
+        title: "Placeholder Video 5",
+        photos: [],
+        videoSrc: "/videos/kasauli/v5.mp4",
+      },
+    ],
+  },
+  {
+    id: "pune",
+    label: "Pune",
+    emoji: "⛰️",
+    heroPhoto: "/images/pune-hero.jpg",
+    color: "#3b82f6", // Blue accent
+    memories: [
+      {
+        id: "pune-p1",
+        title: "Placeholder Photo 1",
+        photos: [
+          { src: "/images/pune/p1.jpg", story: "Story detail goes here." },
+        ],
+      },
+      {
+        id: "pune-p2",
+        title: "Placeholder Photo 2",
+        photos: [
+          { src: "/images/pune/p2.jpg", story: "Story detail goes here." },
+        ],
+      },
+      {
+        id: "pune-p3",
+        title: "Placeholder Photo 3",
+        photos: [
+          { src: "/images/pune/p3.jpg", story: "Story detail goes here." },
+        ],
+      },
+      {
+        id: "pune-p4",
+        title: "Placeholder Photo 4",
+        photos: [
+          { src: "/images/pune/p4.jpg", story: "Story detail goes here." },
+        ],
+      },
+      {
+        id: "pune-p5",
+        title: "Placeholder Photo 5",
+        photos: [
+          { src: "/images/pune/p5.jpg", story: "Story detail goes here." },
+        ],
+      },
+      {
+        id: "pune-p6",
+        title: "Placeholder Photo 6",
+        photos: [
+          { src: "/images/pune/p6.jpg", story: "Story detail goes here." },
+        ],
+      },
+      {
+        id: "pune-p7",
+        title: "Placeholder Photo 7",
+        photos: [
+          { src: "/images/pune/p7.jpg", story: "Story detail goes here." },
+        ],
+      },
+      {
+        id: "pune-p8",
+        title: "Placeholder Photo 8",
+        photos: [
+          { src: "/images/pune/p8.jpg", story: "Story detail goes here." },
+        ],
+      },
+      {
+        id: "pune-p9",
+        title: "Placeholder Photo 9",
+        photos: [
+          { src: "/images/pune/p9.jpg", story: "Story detail goes here." },
+        ],
+      },
+      {
+        id: "pune-p10",
+        title: "Placeholder Photo 10",
+        photos: [
+          { src: "/images/pune/p10.jpg", story: "Story detail goes here." },
+        ],
+      },
+      {
+        id: "pune-v1",
+        title: "Placeholder Video 1",
+        photos: [],
+        videoSrc: "/videos/pune/v1.mp4",
+      },
+      {
+        id: "pune-v2",
+        title: "Placeholder Video 2",
+        photos: [],
+        videoSrc: "/videos/pune/v2.mp4",
+      },
+      {
+        id: "pune-v3",
+        title: "Placeholder Video 3",
+        photos: [],
+        videoSrc: "/videos/pune/v3.mp4",
+      },
+      {
+        id: "pune-v4",
+        title: "Placeholder Video 4",
+        photos: [],
+        videoSrc: "/videos/pune/v4.mp4",
+      },
+      {
+        id: "pune-v5",
+        title: "Placeholder Video 5",
+        photos: [],
+        videoSrc: "/videos/pune/v5.mp4",
       },
     ],
   },
@@ -76,98 +250,261 @@ export const places: Place[] = [
     id: "dehradun",
     label: "Dehradun",
     emoji: "🏡",
-    color: "#8b5cf6", // Violet-500 romantic accent
-    heroPhoto: "/media/dehradun/hero.jpg",
+    heroPhoto: "/images/dehradun-hero.jpg",
+    color: "#8b5cf6", // Purple accent
     memories: [
       {
-        id: "dehradun-1",
-        title: "Our Spot",
-        description: "That one place only we know about in this whole city.",
-        videoSrc: "/media/dehradun/our-spot.mp4",
+        id: "dehradun-p1",
+        title: "Placeholder Photo 1",
         photos: [
-          {
-            src: "/media/dehradun/spot-1.jpg",
-            story: "We found this place by accident and made it ours forever.",
-          },
-          {
-            src: "/media/dehradun/spot-2.jpg",
-            story:
-              "Every time I pass by here alone, I smile. Because it is ours.",
-          },
+          { src: "/images/dehradun/p1.jpg", story: "Story detail goes here." },
         ],
       },
       {
-        id: "dehradun-2",
-        title: "Robber's Cave",
-        description: "The cold water, the stones, the screaming.",
-        videoSrc: "/media/dehradun/robbers-cave.mp4",
+        id: "dehradun-p2",
+        title: "Placeholder Photo 2",
         photos: [
-          {
-            src: "/media/dehradun/cave-1.jpg",
-            story:
-              "You screamed when the cold water hit your feet and then laughed immediately after. Classic you.",
-          },
-          {
-            src: "/media/dehradun/cave-2.jpg",
-            story: "This moment. Just this.",
-          },
+          { src: "/images/dehradun/p2.jpg", story: "Story detail goes here." },
         ],
+      },
+      {
+        id: "dehradun-p3",
+        title: "Placeholder Photo 3",
+        photos: [
+          { src: "/images/dehradun/p3.jpg", story: "Story detail goes here." },
+        ],
+      },
+      {
+        id: "dehradun-p4",
+        title: "Placeholder Photo 4",
+        photos: [
+          { src: "/images/dehradun/p4.jpg", story: "Story detail goes here." },
+        ],
+      },
+      {
+        id: "dehradun-p5",
+        title: "Placeholder Photo 5",
+        photos: [
+          { src: "/images/dehradun/p5.jpg", story: "Story detail goes here." },
+        ],
+      },
+      {
+        id: "dehradun-p6",
+        title: "Placeholder Photo 6",
+        photos: [
+          { src: "/images/dehradun/p6.jpg", story: "Story detail goes here." },
+        ],
+      },
+      {
+        id: "dehradun-p7",
+        title: "Placeholder Photo 7",
+        photos: [
+          { src: "/images/dehradun/p7.jpg", story: "Story detail goes here." },
+        ],
+      },
+      {
+        id: "dehradun-p8",
+        title: "Placeholder Photo 8",
+        photos: [
+          { src: "/images/dehradun/p8.jpg", story: "Story detail goes here." },
+        ],
+      },
+      {
+        id: "dehradun-p9",
+        title: "Placeholder Photo 9",
+        photos: [
+          { src: "/images/dehradun/p9.jpg", story: "Story detail goes here." },
+        ],
+      },
+      {
+        id: "dehradun-p10",
+        title: "Placeholder Photo 10",
+        photos: [
+          { src: "/images/dehradun/p10.jpg", story: "Story detail goes here." },
+        ],
+      },
+      {
+        id: "dehradun-v1",
+        title: "Placeholder Video 1",
+        photos: [],
+        videoSrc: "/videos/dehradun/v1.mp4",
+      },
+      {
+        id: "dehradun-v2",
+        title: "Placeholder Video 2",
+        photos: [],
+        videoSrc: "/videos/dehradun/v2.mp4",
+      },
+      {
+        id: "dehradun-v3",
+        title: "Placeholder Video 3",
+        photos: [],
+        videoSrc: "/videos/dehradun/v3.mp4",
+      },
+      {
+        id: "dehradun-v4",
+        title: "Placeholder Video 4",
+        photos: [],
+        videoSrc: "/videos/dehradun/v4.mp4",
+      },
+      {
+        id: "dehradun-v5",
+        title: "Placeholder Video 5",
+        photos: [],
+        videoSrc: "/videos/dehradun/v5.mp4",
       },
     ],
   },
   {
-    id: "delhi",
-    label: "Delhi",
-    emoji: "🌆",
-    color: "#f59e0b", // Amber-500 warm romantic accent
-    heroPhoto: "/media/delhi/hero.jpg",
+    id: "miscellaneous",
+    label: "Little Moments",
+    emoji: "✨", // Swapped to a magical spark emoji
+    heroPhoto: "/images/misc-hero.jpg", // Renamed your hero file placeholder
+    color: "#f43f5e", // A soft rose/pink accent color instead of strict red
     memories: [
+      // ─── 10 PHOTO CAPSULES ───
       {
-        id: "delhi-1",
-        title: "The Metro Rides",
-        description: "Crowded trains but somehow it was just us.",
-        videoSrc: "/media/delhi/metro.mp4",
+        id: "misc-p1",
+        title: "Late Night Drive Conversations",
         photos: [
           {
-            src: "/media/delhi/metro-1.jpg",
-            story: "Hundreds of people around us and all I could see was you.",
-          },
-          {
-            src: "/media/delhi/metro-2.jpg",
+            src: "/images/misc/p1.jpg",
             story:
-              "You leaned on my shoulder and I wished the ride would never end.",
+              "Driving around late at night, the streets were completely empty and it felt like the whole world was just you and me singing along to our playlist.",
           },
         ],
       },
-    ],
-  },
-  {
-    id: "mix",
-    label: "Just Us",
-    emoji: "❤️",
-    color: "#ec4899", // Pink-500 deep love accent
-    heroPhoto: "/media/mix/hero.jpg",
-    memories: [
       {
-        id: "mix-1",
-        title: "Random Days",
-        description: "No plan, no destination. Just us figuring it out.",
-        videoSrc: "/media/mix/random.mp4",
+        id: "misc-p2",
+        title: "That Cozy Cafe Corner",
         photos: [
           {
-            src: "/media/mix/random-1.jpg",
-            story: "No plan. No destination. Just us and the road.",
-          },
-          {
-            src: "/media/mix/random-2.jpg",
+            src: "/images/misc/p2.jpg",
             story:
-              "These are the days I love the most. When it is just us, being us.",
+              "The day it rained endlessly. We sat huddled in that tiny corner table for hours just talking about everything and nothing.",
           },
         ],
+      },
+      {
+        id: "misc-p3",
+        title: "Sunset Chasing",
+        photos: [
+          {
+            src: "/images/misc/p3.jpg",
+            story:
+              "Watching the sun slide behind the horizon while trying to take the perfect aesthetic silhouette photo of you.",
+          },
+        ],
+      },
+      {
+        id: "misc-p4",
+        title: "Street Food Adventures",
+        photos: [
+          {
+            src: "/images/misc/p4.jpg",
+            story:
+              "Your face when you bit into that overly spicy street food. Absolutely priceless.",
+          },
+        ],
+      },
+      {
+        id: "misc-p5",
+        title: "Winter Morning Walks",
+        photos: [
+          {
+            src: "/images/misc/p5.jpg",
+            story:
+              "Wrapped up in layers, drinking piping hot sweet tea out of clay cups to stay warm.",
+          },
+        ],
+      },
+      {
+        id: "misc-p6",
+        title: "Bittersweet Goodbyes",
+        photos: [
+          {
+            src: "/images/misc/p6.jpg",
+            story:
+              "The heavy hugs right before saying goodbye, already counting down the days until we see each other again.",
+          },
+        ],
+      },
+      {
+        id: "misc-p7",
+        title: "Stray Cat Friend",
+        photos: [
+          {
+            src: "/images/misc/p7.jpg",
+            story:
+              "The little kitten that decided to sleep on your lap for an hour, and you refused to move a muscle so you wouldn't wake it up.",
+          },
+        ],
+      },
+      {
+        id: "misc-p8",
+        title: "Late Night Ice Cream Run",
+        photos: [
+          {
+            src: "/images/misc/p8.jpg",
+            story:
+              "A classic 1 AM run for ice cream bars that started melting down our hands before we could finish them.",
+          },
+        ],
+      },
+      {
+        id: "misc-p9",
+        title: "The Surprise Flower Bunch",
+        photos: [
+          {
+            src: "/images/misc/p9.jpg",
+            story:
+              "Your smile when I handed you those yellow roses out of nowhere. It completely lit up the room.",
+          },
+        ],
+      },
+      {
+        id: "misc-p10",
+        title: "Tired Eyes, Happy Hearts",
+        photos: [
+          {
+            src: "/images/misc/p10.jpg",
+            story:
+              "Sitting on a bench at the end of an incredibly long day, absolutely exhausted but completely at peace.",
+          },
+        ],
+      },
+
+      // ─── 5 VIDEO CAPSULES ───
+      {
+        id: "misc-v1",
+        title: "You Laughing at My Terrible Joke",
+        photos: [],
+        videoSrc: "/videos/misc/v1.mp4",
+      },
+      {
+        id: "misc-v2",
+        title: "The Wind in Our Hair",
+        photos: [],
+        videoSrc: "/videos/misc/v2.mp4",
+      },
+      {
+        id: "misc-v3",
+        title: "Commute Timelapse",
+        photos: [],
+        videoSrc: "/videos/misc/v3.mp4",
+      },
+      {
+        id: "misc-v4",
+        title: "Rain Puddles Rippling",
+        photos: [],
+        videoSrc: "/videos/misc/v4.mp4",
+      },
+      {
+        id: "misc-v5",
+        title: "The Candlelit Dessert Moment",
+        photos: [],
+        videoSrc: "/videos/misc/v5.mp4",
       },
     ],
   },
 ];
-
-// Automated elegant slideshow array combining all your local hero backdrops
-export const billboardSlideshow = places.map((place) => place.heroPhoto);
