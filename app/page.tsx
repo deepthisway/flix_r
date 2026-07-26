@@ -102,13 +102,13 @@ export default function SplashPage() {
 
             <div className="space-y-1 text-center">
               <p className="text-neutral-400 font-light tracking-[0.4em] text-[10px] uppercase group-hover:text-neutral-200 transition-colors duration-500">
-                An Invitation on June 10th
+                An Invitation on July 27th
               </p>
               <p className="text-neutral-600 font-light tracking-[0.2em] text-[9px] uppercase">
                 Click to step inside
               </p>
             </div>
-          </motion.button>
+          </motion.button> 
         ) : (
           /* HIGH-END CINEMATIC EDITORIAL TITLES */
           <motion.div
